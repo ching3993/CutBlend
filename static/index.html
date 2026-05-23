@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 智能去背與照片合成工坊</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+TC:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="app-container">
+        <!-- 頂部導覽列 -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">✨</span>
+                <h1>Creative<span>Studio</span></h1>
+            </div>
+            <div class="subtitle">AI 圖像去背與多功能照片合成工具</div>
+        </header>
+
+        <main class="main-content">
+            <!-- 左側控制面板 -->
+            <section class="control-panel">
+                <!-- 步驟 1: 上傳與去背 -->
+                <div class="panel-section active" id="sec-upload">
+                    <h2 class="section-title"><span class="step-num">1</span> 匯入前景相片</h2>
+                    
+                    <div class="upload-area" id="drop-zone">
+                        <input type="file" id="image-input" accept="image/*" hidden>
+                        <div class="upload-icon">📸</div>
+                        <p class="upload-text">拖曳相片至此，或 <span>點擊上傳</span></p>
+                        <p class="upload-hint">支援 PNG, JPG, WEBP (自動進行 AI 去背)</p>
+                    </div>
+
+                    <!-- 進度與狀態提示 -->
+                    <div class="status-container" id="status-container" style="display: none;">
+                        <div class="spinner"></div>
+                        <div class="status-text" id="status-text">正在讀取檔案...</div>
+                    </div>
+
+                    <!-- 已去背圖示庫 -->
+                    <div class="layer-list-container" id="layer-container" style="display: none;">
+                        <h3>已去背物件</h3>
+                        <div class="thumbnails" id="foreground-thumbnails">
+                            <!-- 動態插入去背後的前景縮圖 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 步驟 2: 選擇背景 -->
+                <div class="panel-section" id="sec-background">
+                    <h2 class="section-title"><span class="step-num">2</span> 選擇場景背景</h2>
+                    
+                    <!-- 預設背景選擇 -->
+                    <div class="bg-options">
+                        <div class="bg-preset active" data-bg="gradient" style="background: linear-gradient(135deg, #ff7b90, #ae7bff, #7bc9ff);">
+                            <span>迷幻漸層</span>
+                        </div>
+                        <div class="bg-preset" data-bg="cyberpunk" style="background-image: url('/static/assets/bg_cyberpunk.jpg'); background-size: cover;">
+                            <span>賽博霓虹</span>
+                        </div>
+                        <div class="bg-preset" data-bg="nordic" style="background-image: url('/static/assets/bg_nordic.jpg'); background-size: cover;">
+                            <span>極簡北歐</span>
+                        </div>
+                        <div class="bg-preset" data-bg="aurora" style="background-image: url('/static/assets/bg_aurora.jpg'); background-size: cover;">
+                            <span>極光星空</span>
+                        </div>
+                        <div class="bg-preset" data-bg="beach" style="background-image: url('/static/assets/bg_beach.jpg'); background-size: cover;">
+                            <span>日落沙灘</span>
+                        </div>
+                        <div class="bg-preset" data-bg="color" id="bg-color-picker-trigger">
+                            <span>自訂色彩</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-control-sub" id="color-picker-container" style="display: none;">
+                        <label for="bg-color">背景顏色：</label>
+                        <input type="color" id="bg-color" value="#1a1b2e">
+                    </div>
+
+                    <!-- 上傳自訂背景 -->
+                    <div class="custom-bg-upload">
+                        <input type="file" id="bg-image-input" accept="image/*" hidden>
+                        <button class="btn btn-secondary" onclick="document.getElementById('bg-image-input').click()">
+                            <span>📤</span> 上傳自訂背景圖
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 步驟 3: 編輯與調整 -->
+                <div class="panel-section" id="sec-edit">
+                    <h2 class="section-title"><span class="step-num">3</span> 微調與特效</h2>
+                    
+                    <div class="edit-tabs">
+                        <button class="tab-btn active" data-tab="tab-adjust">調整</button>
+                        <button class="tab-btn" data-tab="tab-shadow">陰影與羽化</button>
+                        <button class="tab-btn" data-tab="tab-text">文字</button>
+                    </div>
+
+                    <!-- 標籤頁：調整 -->
+                    <div class="tab-content active" id="tab-adjust">
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>透明度</span>
+                                <span class="val-display" id="val-opacity">100%</span>
+                            </div>
+                            <input type="range" id="slider-opacity" min="0" max="100" value="100">
+                        </div>
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>亮度</span>
+                                <span class="val-display" id="val-brightness">100%</span>
+                            </div>
+                            <input type="range" id="slider-brightness" min="0" max="200" value="100">
+                        </div>
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>對比度</span>
+                                <span class="val-display" id="val-contrast">100%</span>
+                            </div>
+                            <input type="range" id="slider-contrast" min="0" max="200" value="100">
+                        </div>
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>飽和度</span>
+                                <span class="val-display" id="val-saturation">100%</span>
+                            </div>
+                            <input type="range" id="slider-saturation" min="0" max="200" value="100">
+                        </div>
+                    </div>
+
+                    <!-- 標籤頁：陰影與羽化 -->
+                    <div class="tab-content" id="tab-shadow">
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>邊緣羽化 (模糊)</span>
+                                <span class="val-display" id="val-feather">0px</span>
+                            </div>
+                            <input type="range" id="slider-feather" min="0" max="20" value="0">
+                        </div>
+                        <div class="control-group-toggle">
+                            <label for="shadow-enable">啟用立體投影</label>
+                            <input type="checkbox" id="shadow-enable">
+                        </div>
+                        <div class="shadow-settings" id="shadow-settings-panel" style="opacity: 0.5; pointer-events: none;">
+                            <div class="control-group">
+                                <div class="control-label">
+                                    <span>陰影模糊度</span>
+                                    <span class="val-display" id="val-shadow-blur">10px</span>
+                                </div>
+                                <input type="range" id="slider-shadow-blur" min="0" max="50" value="15">
+                            </div>
+                            <div class="control-group">
+                                <div class="control-label">
+                                    <span>水平位移 (X)</span>
+                                    <span class="val-display" id="val-shadow-x">5px</span>
+                                </div>
+                                <input type="range" id="slider-shadow-x" min="-30" max="30" value="5">
+                            </div>
+                            <div class="control-group">
+                                <div class="control-label">
+                                    <span>垂直位移 (Y)</span>
+                                    <span class="val-display" id="val-shadow-y">10px</span>
+                                </div>
+                                <input type="range" id="slider-shadow-y" min="-30" max="30" value="10">
+                            </div>
+                            <div class="control-group">
+                                <label for="shadow-color">陰影顏色</label>
+                                <input type="color" id="shadow-color" value="#000000">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 標籤頁：文字 -->
+                    <div class="tab-content" id="tab-text">
+                        <div class="add-text-action">
+                            <input type="text" id="text-input-content" placeholder="輸入你想加入的文字...">
+                            <button class="btn btn-primary btn-sm" id="btn-add-text">新增文字</button>
+                        </div>
+                        <div class="text-settings" id="text-settings-panel" style="display: none; margin-top: 15px;">
+                            <div class="control-group">
+                                <label for="text-font">字型風格</label>
+                                <select id="text-font">
+                                    <option value="Noto Sans TC">預設黑體</option>
+                                    <option value="Outfit">摩登英文字 (Outfit)</option>
+                                    <option value="Microsoft JhengHei">微軟正黑體</option>
+                                    <option value="Arial">無襯線 (Arial)</option>
+                                    <option value="Times New Roman">經典襯線體</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label for="text-color">文字顏色</label>
+                                <input type="color" id="text-color" value="#ffffff">
+                            </div>
+                            <div class="control-group">
+                                <div class="control-label">
+                                    <span>字型大小</span>
+                                    <span class="val-display" id="val-text-size">36px</span>
+                                </div>
+                                <input type="range" id="slider-text-size" min="12" max="120" value="36">
+                            </div>
+                            <div class="control-group-toggle">
+                                <label for="text-shadow-enable">啟用文字外框/陰影</label>
+                                <input type="checkbox" id="text-shadow-enable" checked>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 輸出與儲存 -->
+                <div class="panel-section last-section">
+                    <button class="btn btn-gradient btn-large" id="btn-download">
+                        <span>💾</span> 下載完美合成照
+                    </button>
+                    <button class="btn btn-danger btn-sm" id="btn-clear-all" style="margin-top: 10px; width: 100%;">
+                        清空畫布
+                    </button>
+                </div>
+            </section>
+
+            <!-- 右側即時畫布區 -->
+            <section class="canvas-area">
+                <div class="canvas-wrapper">
+                    <!-- Canvas 容器 -->
+                    <canvas id="photo-canvas" width="800" height="600"></canvas>
+                    
+                    <!-- 快捷操作提示 -->
+                    <div class="canvas-tips">
+                        <span>💡 操作小提示：</span>點擊物件可進行拖曳、旋轉或縮放。選取物件後按 <code>Delete</code> 可刪除。
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 頁尾 -->
+        <footer class="app-footer">
+            <p>Designed with ❤️ by AntiGravity Studio | 輕鬆創作，無限可能</p>
+        </footer>
+    </div>
+
+    <!-- 載入核心 logic -->
+    <script src="/static/app.js"></script>
+</body>
+</html>

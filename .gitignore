@@ -1,0 +1,18 @@
+# Python 虛擬環境
+.venv/
+venv/
+ENV/
+
+# Python 快取
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 測試輸出與暫存
+test_output/
+.antigravitycli/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
